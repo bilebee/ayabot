@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+        /* Modern CSS Reset & Variables */
+        :root {
+            --text-main: #1D1B20;
+            --text-regular: #49454F;
+            --text-secondary: #79747E;
+            --primary-color: #6750A4;
+            /* MD3 Purple-ish */
+            --surface-tint: #6750A4;
+            --bg-color: #FDF8F9;
+            /* Very light warm grey/pink */
+            --card-bg: rgba(255, 255, 255, 0.65);
+            --line-color: rgba(121, 116, 126, 0.15);
+            --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            --card-border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Roboto", "Microsoft YaHei", sans-serif;
+            background: #fdfbff;
+            color: var(--text-main);
+            width: 1000px;
+            box-sizing: border-box;
+            overflow: hidden;
+            /* For decoration clipping */
+            position: relative;
+            min-height: 600px;
+        }
+
+        /* Background Decoration */
+        body::before {
+            content: "";
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(208, 188, 255, 0.4) 0%, rgba(255, 255, 255, 0) 70%);
+            z-index: -1;
+            border-radius: 50%;
+        }
+
+        body::after {
+            content: "";
+            position: absolute;
+            bottom: -50px;
+            left: -50px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(249, 216, 229, 0.5) 0%, rgba(255, 255, 255, 0) 70%);
+            z-index: -1;
+            border-radius: 50%;
+        }
+
+        .container {
+            padding: 32px;
+            display: flex;
+            gap: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* MD3 Glass Card */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 16px;
+            border: var(--card-border);
+            box-shadow: var(--card-shadow);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Icons */
+        .icon {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        /* Left Column */
+        .left-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        /* Right Column */
+        .right-section {
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        /* Cover Image - Standalone, rounded */
+        .cover-wrapper {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .cover-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Header Card (Title & Meta) */
+        .header-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .video-title {
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--text-main);
+        }
+
+        .video-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Action Card */
+        .action-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            /* Slightly wider padding */
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-regular);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .action-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-regular);
+        }
+
+        /* Description Card */
+        .frame-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .description-box {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-regular);
+            white-space: pre-wrap;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .tag-item {
+            padding: 4px 12px;
+            background: rgba(103, 80, 164, 0.08);
+            /* Primary tint */
+            border-radius: 8px;
+            font-size: 12px;
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        /* Right Side - Stacked Cards */
+        .uploader-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .up-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .up-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .up-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .up-sign {
+            font-size: 12px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .comment-card {
+            flex: 1;
+            /* Take available space */
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .comment-item {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .comment-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #eee;
+        }
+
+        .comment-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .comment-user {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-regular);
+            margin-bottom: 2px;
+        }
+
+        .comment-text {
+            font-size: 13px;
+            line-height: 1.4;
+            color: var(--text-main);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .qr-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .qr-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .qr-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .qr-img {
+            width: 72px;
+            height: 72px;
+            border-radius: 8px;
+            mix-blend-mode: multiply;
+            /* Help blend white bg if any */
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Left Section -->
+        <div class="left-section">
+            <!-- Cover (No glass, just image) -->
+            <div class="cover-wrapper">
+                <img class="cover-image" src="{cover_url}" />
+            </div>
+
+            <!-- Title & Meta Card -->
+            <div class="glass-card header-card">
+                <div class="video-title">{title}</div>
+                <div class="video-meta">
+                    <div class="meta-item">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                        {view}
+                    </div>
+                    <div class="meta-item">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path
+                                d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h2v3l4-3h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-2 6h-2v2h-2v-2h-2v2h-2v-2H9v2H7v-2H5v-2h2v-2h2v2h2v-2h2v2h2v-2h2v2z" />
+                        </svg>
+                        {danmaku}
+                    </div>
+                    <div class="meta-item">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path
+                                d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+                        </svg>
+                        {duration}
+                    </div>
+                    <div class="meta-item">
+                        Published: {publish_time}
+                    </div>
+                    <div class="meta-item">
+                        BV: {bvid}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions Card -->
+            <div class="glass-card action-card">
+                <div class="action-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1.91l-.01-.01L23 10z" />
+                    </svg>
+                    {like}
+                </div>
+                <div class="action-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.45 14.71l-1.39 1.39-4.24-4.24 1.41-1.41 2.83 2.83 5.66-5.66 1.41 1.41-5.68 5.68z" />
+                    </svg>
+                    {coin}
+                </div>
+                <div class="action-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                    {favorite}
+                </div>
+                <div class="action-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z" />
+                    </svg>
+                    {share}
+                </div>
+            </div>
+
+            <!-- Description Card -->
+            <div class="glass-card frame-card">
+                <div class="description-box">{desc}</div>
+                <div class="tag-list">
+                    {tags_html}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Section -->
+        <div class="right-section">
+            <!-- Uploader -->
+            <div class="glass-card uploader-card">
+                <img class="up-avatar" src="{uploader_avatar}" />
+                <div class="up-info">
+                    <div class="up-name">{uploader_name}</div>
+                    <div class="up-sign">{uploader_sign}</div>
+                </div>
+            </div>
+
+            <!-- Comments -->
+            <div class="glass-card comment-card">
+                <div class="card-title">热门评论</div>
+                <div class="comment-list">
+                    {comments_html}
+                </div>
+            </div>
+
+            <!-- QR -->
+            <div class="glass-card qr-card">
+                <div>
+                    <div class="qr-text">扫码观看</div>
+                    <div class="qr-sub">查看视频详情</div>
+                </div>
+                <img class="qr-img" src="{qr_code}" />
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

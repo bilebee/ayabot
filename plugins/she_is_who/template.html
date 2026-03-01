@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Analysis Result</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            /* Base Palette */
+            --white: #ffffff;
+            --text-main: #1f2937;
+            --text-sub: #6b7280;
+
+            /* Default Theme Setup (Will be overridden by specific theme classes) */
+            --primary: #10b981;
+            --primary-dim: rgba(16, 185, 129, 0.1);
+            --bg-tint: #ecfdf5;
+
+            /* Rating Constants */
+            --c-general: #10b981;
+            --c-sensitive: #eab308;
+            --c-questionable: #f97316;
+            --c-explicit: #ef4444;
+        }
+
+        /* === Themes === */
+        body.theme-general {
+            --primary: #059669;
+            --primary-dim: rgba(5, 150, 105, 0.08);
+            --bg-tint: #f0fdf9;
+        }
+
+        body.theme-sensitive {
+            --primary: #d97706;
+            --primary-dim: rgba(217, 119, 6, 0.08);
+            --bg-tint: #fffbeb;
+        }
+
+        body.theme-questionable {
+            --primary: #ea580c;
+            --primary-dim: rgba(234, 88, 12, 0.08);
+            --bg-tint: #fff7ed;
+        }
+
+        body.theme-explicit {
+            --primary: #dc2626;
+            --primary-dim: rgba(220, 38, 38, 0.08);
+            --bg-tint: #fef2f2;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: var(--bg-tint);
+            margin: 0;
+            padding: 0;
+            width: 480px;
+            box-sizing: border-box;
+            color: var(--text-main);
+            position: relative;
+
+            /* Background Flair */
+            background-image:
+                linear-gradient(135deg, var(--bg-tint) 0%, rgba(255, 255, 255, 0.8) 100%);
+        }
+
+        /* Decorative Grid Pattern */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(var(--primary) 1px, transparent 1px);
+            background-size: 24px 24px;
+            opacity: 0.15;
+            z-index: -1;
+            mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+        }
+
+        .container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            z-index: 1;
+            /* Content padding - creates empty border area around all content */
+            padding: 32px;
+        }
+
+        /* === Progress Bar at Top === */
+        .progress-bar-container {
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            display: flex;
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.05);
+            /* NO BORDER RADIUS - strict square edges */
+            border-radius: 0;
+        }
+
+        .bar-segment {
+            height: 100%;
+        }
+
+        .bar-general {
+            background-color: var(--c-general);
+        }
+
+        .bar-sensitive {
+            background-color: var(--c-sensitive);
+        }
+
+        .bar-questionable {
+            background-color: var(--c-questionable);
+        }
+
+        .bar-explicit {
+            background-color: var(--c-explicit);
+        }
+
+        /* === Rating Display Below Bar === */
+        .rating-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-top: 12px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--primary-dim);
+            margin-bottom: 8px;
+        }
+
+        .main-rating-name {
+            font-size: 36px;
+            font-weight: 900;
+            line-height: 1.1;
+            text-transform: uppercase;
+            color: var(--primary);
+            letter-spacing: -1px;
+
+            /* Text gradient effect */
+            background: linear-gradient(45deg, var(--primary), var(--text-main));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .main-rating-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            opacity: 0.8;
+        }
+
+        /* === Tags Areas === */
+        .section-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--primary);
+            opacity: 0.5;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .tags-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Tag Box Design */
+        .tag-box {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            background-color: rgba(255, 255, 255, 0.7);
+            /* translucent container */
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            padding: 6px 12px;
+            border-radius: 4px;
+            transition: transform 0.2s;
+
+            /* Left colored border based on confidence */
+            border-left: 3px solid var(--primary);
+        }
+
+        .tag-box::after {
+            /* Background Tint Layer */
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--primary);
+            opacity: var(--score-opacity);
+            /* Dynamic opacity */
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 3px;
+        }
+
+        .tag-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            /* Horizontal spacing between translation and original */
+        }
+
+        .tag-translation {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.3;
+        }
+
+        .tag-original {
+            font-size: 11px;
+            color: var(--text-sub);
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1.3;
+            opacity: 0.7;
+        }
+
+        /* Special Styling for Characters */
+        .tag-box.char {
+            padding: 7px 14px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--primary-dim);
+        }
+
+        .tag-box.char .tag-translation {
+            font-size: 16px;
+            font-weight: 900;
+            color: #000;
+        }
+
+        .tag-box.char .tag-original {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--primary);
+            opacity: 1;
+        }
+    </style>
+</head>
+{# Determine theme class #}
+{% if ratings %}
+{% set max_rating = ratings | sort(attribute='score', reverse=True) | first %}
+{% set theme_class = 'theme-' + max_rating.name %}
+{% else %}
+{% set theme_class = 'theme-general' %}
+{% endif %}
+
+<body class="{{ theme_class }}">
+    <div class="container">
+
+        <!-- Progress Bar at Very Top -->
+        {% if ratings %}
+        <div class="progress-bar-container">
+            {% set total_score = ratings | sum(attribute='score') %}
+            {% if total_score == 0 %}{% set total_score = 1 %}{% endif %}
+
+            <div class="progress-bar">
+                {% for tag in ratings %}
+                <div class="bar-segment bar-{{ tag.name }}" style="width: {{ (tag.score / total_score) * 100 }}%">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Rating Info Below Bar -->
+        <div class="rating-info">
+            {% set max_rating = ratings | sort(attribute='score', reverse=True) | first %}
+            <div class="main-rating-name">
+                {{ max_rating.name_zh or max_rating.name }}
+            </div>
+            <div class="main-rating-score">
+                {{ "%.1f"|format(max_rating.score * 100) }}%
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Characters -->
+        {% if characters %}
+        <div>
+            <div class="section-label">CHARACTERS</div>
+            <div class="tags-wrapper">
+                {% for tag in characters %}
+                <!-- Opacity logic for tint: 0.05 to 0.15 for subtle background -->
+                {% set box_opacity = 0.05 + (tag.score * 0.15) %}
+                <div class="tag-box char" style="--score-opacity: {{ box_opacity }}">
+                    <div class="tag-content">
+                        <span class="tag-translation">{{ tag.translation }}</span>
+                        <span class="tag-original">{{ tag.original }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- General Tags -->
+        {% if generals %}
+        <div>
+            <div class="section-label">TAGS</div>
+            <div class="tags-wrapper">
+                {% for tag in generals %}
+                <!-- Opacity logic: 0.02 to 0.15 -->
+                {% set box_opacity = 0.02 + (tag.score * 0.13) %}
+                <div class="tag-box" style="--score-opacity: {{ box_opacity }}">
+                    <div class="tag-content">
+                        <span class="tag-translation">{{ tag.translation or tag.original }}</span>
+                        <span class="tag-original">{{ tag.original }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</body>
+
+</html>
